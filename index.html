@@ -110,11 +110,21 @@ body.priv #fvn,body.priv #intro .xf{filter:blur(12px)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font-size:13px}.chips button.on{background:var(--lime);color:var(--on);font-weight:700;border-color:var(--lime)}
 .cz{display:flex;gap:14px;margin-top:14px}.cdate{flex:none;width:92px;border-radius:18px;background:var(--lime);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0}.cdate small{font-size:11px;font-weight:800}.cdate b{font-size:50px;letter-spacing:-3px;line-height:1}.clist{flex:1;min-width:0}
 .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px;text-align:center}.wc{border-radius:14px;padding:8px 0}.wc small{display:block;font-size:11px;color:var(--mu)}.wc b{display:block;font-size:17px;margin:2px 0 4px}.wc.t{background:var(--lime);color:var(--on)}.wc.t small{color:var(--on)}.pd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+html.glass .card,html.glass .k,html.glass #res{border:1px solid rgba(255,255,255,.26)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(0,0,0,.22),0 22px 50px -22px rgba(0,0,0,.65)!important;-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7)}
+html.glass .card,html.glass .k{text-shadow:0 1px 8px rgba(0,0,0,.4)}
+html.glass{--mu:#dbe6f5}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:none;pointer-events:none}
+html.real #gl{display:block}html.real body{background:transparent!important}
+html.real .card:not(.wrap),html.real .k{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.real .k.bl{background:rgba(80,130,200,.16)!important}html.real .k.ol{background:rgba(140,180,50,.14)!important}html.real .k.br{background:rgba(200,105,95,.16)!important}
+html.real .nx{background:color-mix(in srgb,var(--lime) 10%,transparent)!important}
+html.real #res{background:rgba(var(--cr),.94)!important;border:1px solid rgba(255,255,255,.2)!important}
 @media(min-width:900px){html.nav-off #bar{width:70px;padding-left:14px;padding-right:14px}html.nav-off body{padding-left:100px}html.nav-off .fr,html.nav-off #intro{left:70px;width:calc(100% - 70px)}#intro{left:240px;top:0;height:100vh;height:100dvh;width:calc(100% - 240px)}}
 @media(min-width:900px){body{padding:30px 30px 60px 270px}#bar{right:auto;bottom:0;width:240px;flex-direction:column;align-items:stretch;padding:24px 14px;border-right:1px solid var(--line);border-bottom:0}.lg{margin-bottom:8px}#tabs{flex-direction:column;overflow:visible;flex:none}#tabs a{padding:12px 14px}#ext{width:auto;margin-top:auto;padding:0 14px;height:42px}.fr{left:240px;top:0;width:calc(100% - 240px);height:100vh;height:100dvh}main{max-width:760px}.fab{right:30px}}
 </style>
 </head>
 <body>
+<canvas id="gl" aria-hidden="true"></canvas>
 <header id="bar"><button class="lg" id="lgt" type="button" aria-label="Ascunde meniul" aria-expanded="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></button><nav id="tabs" aria-label="Aplicații"></nav><a id="ext" href="#" target="_blank" rel="noopener" aria-label="Deschide aplicația separat" hidden>↗</a></header>
 <main>
 <div class="top"><div><h1 id="hi">Bună <span>seara</span></h1><p class="sub" id="sub"></p></div><div style="display:flex;gap:8px"><button class="ib" id="eye" type="button" aria-label="Mod discret" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="ib" id="pal" type="button" aria-label="Aspect și carduri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></div>
@@ -137,7 +147,7 @@ body.priv #fvn,body.priv #intro .xf{filter:blur(12px)}
 </main>
 <button class="fab" id="fab" type="button">+ Adaugă</button>
 <dialog id="add"><h2>Adaugă</h2><div class="qa"><input id="qa" type="text" placeholder="ex. am încărcat 30 kWh la Eldrive, 74 lei" aria-label="Scrie sau spune ce vrei să adaugi" autocomplete="off" enterkeyhint="go"><button id="qgo" class="btn" type="button">Înțelege</button></div><div id="qr" role="status" aria-live="polite"></div><p class="sub" style="margin:10px 0 0">Exemple: „am încărcat 30 kWh la Eldrive, 74 lei” · „am cumpărat 10 TLV la 31,5” · „am plătit factura la apă” · „memento indexul la apă pe 20” · „persoană Maria, născută 14.03.1990” · „eveniment vizită doctor 12.12.2026” · „am făcut ITP la Noni, 180 lei”</p><div class="sub" style="margin:14px 0 0">Sau deschide aplicația:</div><a class="opt" href="#masina">Încărcare nouă <em>Mașină</em></a><a class="opt" href="#facturi">Factură nouă <em>Facturi</em></a><a class="opt" href="#crm">Persoană nouă <em>Mini-CRM</em></a><a class="opt" href="#bursa">Tranzacție nouă <em>Bursa</em></a><p class="sub">Te duce în aplicația respectivă, la butonul ei de adăugare.</p></dialog>
-<dialog id="set"><h2>Aspect</h2><div class="sub" style="margin:0 0 8px">Temă</div><div class="th" id="th"></div><div class="sub" style="margin:0 0 8px">Culoare accent</div><div class="sw" id="sw"></div><div class="sub" style="margin:0">Transparență carduri <b id="cav"></b></div><input type="range" id="ca" min="0" max="100" aria-label="Transparență carduri"><input type="file" id="tf" accept="image/*" hidden><div class="sub" style="margin:0">Calendar</div><div class="chips" id="cvs" style="margin:6px 0 16px"></div><div class="sub" style="margin:0">Mașina electrică (încărcările din aplicația Mașină)</div><div class="chips" id="evs" style="margin:6px 0 16px"></div><div class="sub" style="margin:0">Buget lunar (RON)</div><input type="number" id="bud" inputmode="numeric" placeholder="ex. 2000" aria-label="Buget lunar în RON" style="width:100%;margin:6px 0 16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font-size:16px"><div class="sub" style="margin:0">Conectare Facturi (sincronizare)</div><p class="sub" id="cst" style="margin:4px 0 8px"></p><div class="qa"><input id="cin" type="text" placeholder="lipește codul de sincronizare" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Cod Facturi"><button id="csv" class="btn" type="button">Conectează</button></div><div style="display:flex;gap:8px;margin:10px 0 16px;flex-wrap:wrap"><button class="b2" id="clk" type="button">Copiază linkul de conectare</button><button class="b2" id="cdc" type="button">Deconectează</button></div><div class="sub" style="margin:0">Legături între aplicații</div><div class="cr"><label><input type="checkbox" id="fl">Facturile scadente → memento în Mini-CRM</label></div><p class="sub" style="margin:4px 0 16px">Adaugă în Mini-CRM un eveniment pentru fiecare factură de plătit care scade în următoarele 7 zile.</p><div class="sub" style="margin:0">Securitate</div><div class="cr"><label><input type="checkbox" id="fid">Blocare cu Face ID</label></div><p class="sub" id="fidn" style="margin:4px 0 16px">Cere Face ID la deschidere și după 1 minut în fundal. Protejează doar acest hub, pe acest telefon.</p><div class="sub" style="margin:0">Carduri · arată, ascunde, mută</div><div id="cl"></div></dialog>
+<dialog id="set"><h2>Aspect</h2><div class="sub" style="margin:0 0 8px">Temă</div><div class="th" id="th"></div><div class="sub" style="margin:0 0 8px">Culoare accent</div><div class="sw" id="sw"></div><div class="cr"><label><input type="checkbox" id="rg">Sticlă reală cu refracție (consumă mai multă baterie)</label></div><div class="sub" style="margin:0">Transparență carduri <b id="cav"></b></div><input type="range" id="ca" min="0" max="100" aria-label="Transparență carduri"><input type="file" id="tf" accept="image/*" hidden><div class="sub" style="margin:0">Calendar</div><div class="chips" id="cvs" style="margin:6px 0 16px"></div><div class="sub" style="margin:0">Mașina electrică (încărcările din aplicația Mașină)</div><div class="chips" id="evs" style="margin:6px 0 16px"></div><div class="sub" style="margin:0">Buget lunar (RON)</div><input type="number" id="bud" inputmode="numeric" placeholder="ex. 2000" aria-label="Buget lunar în RON" style="width:100%;margin:6px 0 16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font-size:16px"><div class="sub" style="margin:0">Conectare Facturi (sincronizare)</div><p class="sub" id="cst" style="margin:4px 0 8px"></p><div class="qa"><input id="cin" type="text" placeholder="lipește codul de sincronizare" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Cod Facturi"><button id="csv" class="btn" type="button">Conectează</button></div><div style="display:flex;gap:8px;margin:10px 0 16px;flex-wrap:wrap"><button class="b2" id="clk" type="button">Copiază linkul de conectare</button><button class="b2" id="cdc" type="button">Deconectează</button></div><div class="sub" style="margin:0">Legături între aplicații</div><div class="cr"><label><input type="checkbox" id="fl">Facturile scadente → memento în Mini-CRM</label></div><p class="sub" style="margin:4px 0 16px">Adaugă în Mini-CRM un eveniment pentru fiecare factură de plătit care scade în următoarele 7 zile.</p><div class="sub" style="margin:0">Securitate</div><div class="cr"><label><input type="checkbox" id="fid">Blocare cu Face ID</label></div><p class="sub" id="fidn" style="margin:4px 0 16px">Cere Face ID la deschidere și după 1 minut în fundal. Protejează doar acest hub, pe acest telefon.</p><div class="sub" style="margin:0">Carduri · arată, ascunde, mută</div><div id="cl"></div></dialog>
 
 <div id="intro" aria-live="polite"><small>PORTOFOLIU · BURSA</small><div class="xf" id="fi" role="img"></div><span class="xl">RON</span><p id="ip"></p><span class="hint">Atinge ca să continui</span></div>
 <dialog id="svc"><h2>Intervenție nouă</h2><div class="chips" id="svcc" style="margin-bottom:10px"></div><div class="chips" id="svct"></div><div class="fld"><label for="sd">Data</label><input id="sd" type="date"></div><div class="fld"><label for="sk">Kilometraj</label><input id="sk" type="number" inputmode="numeric"></div><div class="fld"><label for="sc">Cost (RON)</label><input id="sc" type="number" inputmode="decimal"></div><div class="fld"><label for="snd">Următoarea scadență (data)</label><input id="snd" type="date"></div><div class="fld"><label for="snk">sau la kilometraj</label><input id="snk" type="number" inputmode="numeric"></div><div class="fld"><label for="sn">Notițe</label><input id="sn" type="text"></div><button class="btn" id="svsv" type="button" style="width:100%;margin-top:14px">Salvează</button><p id="svm" class="sub" role="status"></p></dialog>
@@ -447,28 +457,33 @@ var TH=[["lime","Lime noapte","radial-gradient(70% 38% at 100% 100%,rgba(130,78,
  ["rubin","Rubin","linear-gradient(170deg,#3a0a14,#5c1220 50%,#1c060b)","50,12,22","36,8,16",.7,"#fb7185"],
  ["cafea","Cafea","linear-gradient(170deg,#2a1c14,#3b261a 55%,#1b110b)","44,28,20","30,20,14",.72,"#f5c26b"],
  ["gheata","Gheață","linear-gradient(170deg,#0f2338,#1d4568 50%,#0a1a2c)","14,34,56","10,26,44",.66,"#7dd3fc"],
- ["grafit","Grafit","linear-gradient(170deg,#1c1e23,#0e0f12)","30,32,37","16,17,20",.8,"#f1f5f9"]],
+ ["grafit","Grafit","linear-gradient(170deg,#1c1e23,#0e0f12)","30,32,37","16,17,20",.8,"#f1f5f9"],
+ ["bokeh","Bokeh","radial-gradient(circle at 14% 18%,rgba(255,106,40,.95),rgba(255,106,40,0) 22%),radial-gradient(circle at 82% 12%,rgba(255,170,120,.85),rgba(255,170,120,0) 24%),radial-gradient(circle at 70% 48%,rgba(255,80,30,.75),rgba(255,80,30,0) 26%),radial-gradient(circle at 20% 62%,rgba(255,196,150,.7),rgba(255,196,150,0) 22%),radial-gradient(circle at 88% 78%,rgba(255,120,50,.9),rgba(255,120,50,0) 24%),radial-gradient(circle at 40% 92%,rgba(255,90,40,.8),rgba(255,90,40,0) 24%),#1f120d","44,22,14","28,14,10",.42,"#ff8a4c",true],
+ ["piscina","Piscină","radial-gradient(circle at 25% 15%,rgba(190,255,255,.55),rgba(190,255,255,0) 30%),radial-gradient(circle at 80% 60%,rgba(120,240,255,.5),rgba(120,240,255,0) 34%),repeating-radial-gradient(circle at 30% 70%,rgba(255,255,255,.10) 0 5px,rgba(255,255,255,0) 5px 24px),repeating-radial-gradient(circle at 75% 25%,rgba(255,255,255,.08) 0 4px,rgba(255,255,255,0) 4px 20px),linear-gradient(165deg,#0aa7b8,#0a6f8c 55%,#07445f)","4,52,66","3,38,52",.40,"#9ff5ff",true],
+ ["dungi","Dungi albastre","linear-gradient(180deg,rgba(0,8,50,.35),rgba(0,8,50,0) 40%,rgba(0,8,50,.45)),repeating-linear-gradient(115deg,#0b1f9a 0 28px,#1d56f0 28px 56px,#08166f 56px 84px,#3a86ff 84px 100px)","6,16,72","4,10,50",.40,"#8ab4ff",true],
+ ["oras","Oraș noaptea","radial-gradient(circle at 12% 20%,rgba(255,92,168,.95) 0 3px,rgba(255,92,168,0) 5px),radial-gradient(circle at 30% 12%,rgba(90,220,255,.95) 0 3px,rgba(90,220,255,0) 5px),radial-gradient(circle at 48% 26%,rgba(255,214,102,.95) 0 3px,rgba(255,214,102,0) 5px),radial-gradient(circle at 66% 14%,rgba(255,255,255,.95) 0 3px,rgba(255,255,255,0) 5px),radial-gradient(circle at 84% 24%,rgba(255,92,168,.95) 0 3px,rgba(255,92,168,0) 5px),radial-gradient(circle at 20% 44%,rgba(90,220,255,.95) 0 3px,rgba(90,220,255,0) 5px),radial-gradient(circle at 40% 52%,rgba(255,150,60,.95) 0 3px,rgba(255,150,60,0) 5px),radial-gradient(circle at 58% 40%,rgba(255,92,168,.95) 0 3px,rgba(255,92,168,0) 5px),radial-gradient(circle at 76% 50%,rgba(90,220,255,.95) 0 3px,rgba(90,220,255,0) 5px),radial-gradient(circle at 90% 42%,rgba(255,214,102,.95) 0 3px,rgba(255,214,102,0) 5px),radial-gradient(circle at 14% 70%,rgba(255,214,102,.95) 0 3px,rgba(255,214,102,0) 5px),radial-gradient(circle at 34% 78%,rgba(255,92,168,.95) 0 3px,rgba(255,92,168,0) 5px),radial-gradient(circle at 52% 66%,rgba(255,255,255,.95) 0 3px,rgba(255,255,255,0) 5px),radial-gradient(circle at 70% 74%,rgba(90,220,255,.95) 0 3px,rgba(90,220,255,0) 5px),radial-gradient(circle at 86% 84%,rgba(255,150,60,.95) 0 3px,rgba(255,150,60,0) 5px),radial-gradient(circle at 24% 92%,rgba(90,220,255,.95) 0 3px,rgba(90,220,255,0) 5px),radial-gradient(circle at 60% 92%,rgba(255,92,168,.95) 0 3px,rgba(255,92,168,0) 5px),radial-gradient(circle at 70% 85%,rgba(255,60,120,.35),rgba(255,60,120,0) 40%),radial-gradient(circle at 20% 30%,rgba(40,180,255,.30),rgba(40,180,255,0) 40%),#05070f","8,10,24","5,7,16",.46,"#ff6fb1",true],
+ ["prisma","Prismă","linear-gradient(180deg,rgba(8,10,24,.30),rgba(8,10,24,.62)),conic-gradient(from 200deg at 72% 28%,#ff6a28,#f43f8e,#8b5cf6,#2563eb,#06b6d4,#34d399,#ffd166,#ff6a28)","18,14,40","10,8,24",.40,"#ffd166",true]],
  CARDS=[["c-next","Următoarea mișcare"],["c-obs","Observații"],["c-kpi","Rezumat"],["c-flip","Afișaj cifre"],["c-cal","Calendar"],["c-chart","Cheltuieli lunare"],["c-pos","Poziții la bursă"],["c-top","Bursa azi"],["c-azi","Azi"],["c-car","Carnetul mașinii"],["c-stare","Stare sincronizare"],["c-wrap","Rezumat lunar"]],
  ACC=[["#c6f432","Lime"],["#f472b6","Roz"],["#60a5fa","Albastru"],["#fb923c","Portocaliu"],["#2dd4bf","Turcoaz"]],
- CFG={th:"lime",acc:"#c6f432",ca:null,fl:false,cv:"luna",ev:"",order:CARDS.map(function(c){return c[0]}),hide:[]},IMG="";
-try{IMG=localStorage.getItem("hubBgImg")||"";var sv=JSON.parse(localStorage.getItem("hubCfg")||"{}");if(sv.th)CFG.th=sv.th;if(sv.acc)CFG.acc=sv.acc;if(sv.ca!=null)CFG.ca=sv.ca;if(sv.fl)CFG.fl=true;if(sv.cv)CFG.cv=sv.cv;if(sv.ev)CFG.ev=sv.ev;if(sv.order){var ids=CARDS.map(function(c){return c[0]}),so=sv.order.filter(function(x){return ids.indexOf(x)>-1});ids.forEach(function(x){if(so.indexOf(x)<0)so.push(x)});CFG.order=so}if(sv.hide)CFG.hide=sv.hide}catch(e){}
+ CFG={th:"lime",acc:"#c6f432",ca:null,fl:false,cv:"luna",ev:"",rg:true,order:CARDS.map(function(c){return c[0]}),hide:[]},IMG="";
+try{IMG=localStorage.getItem("hubBgImg")||"";var sv=JSON.parse(localStorage.getItem("hubCfg")||"{}");if(sv.th)CFG.th=sv.th;if(sv.acc)CFG.acc=sv.acc;if(sv.ca!=null)CFG.ca=sv.ca;if(sv.fl)CFG.fl=true;if(sv.cv)CFG.cv=sv.cv;if(sv.ev)CFG.ev=sv.ev;if(sv.rg===false)CFG.rg=false;if(sv.order){var ids=CARDS.map(function(c){return c[0]}),so=sv.order.filter(function(x){return ids.indexOf(x)>-1});ids.forEach(function(x){if(so.indexOf(x)<0)so.push(x)});CFG.order=so}if(sv.hide)CFG.hide=sv.hide}catch(e){}
 if(CFG.th==="poza"&&!IMG)CFG.th="lime";
 function cur(){if(CFG.th==="poza")return["poza","Poza mea","linear-gradient(rgba(6,12,28,.55),rgba(6,12,28,.55)),url('"+IMG+"') center/cover","16,26,52","10,18,34",.7,"#f472b6"];return TH.filter(function(t){return t[0]===CFG.th})[0]||TH[0]}
 function name(id){return CARDS.filter(function(c){return c[0]===id})[0][1]}
 function apply(){var T=cur(),R=document.documentElement.style;R.setProperty("--cr",T[3]);R.setProperty("--bx",T[4]);R.setProperty("--ca",CFG.ca!=null?CFG.ca:T[5]);R.setProperty("--lime",CFG.acc);
- document.body.style.background=T[2];document.body.style.backgroundAttachment="fixed";
+ document.documentElement.classList.toggle("glass",!!T[7]);if(window.GL&&window.glSet)glSet(T);document.body.style.background=T[2];document.body.style.backgroundAttachment="fixed";
  CFG.order.forEach(function(id,i){var e=$(id);e.style.order=i;e.hidden=CFG.hide.indexOf(id)>-1});if(window.HF)Object.keys(HF).forEach(function(k){themeFrame(HF[k])});
  try{localStorage.setItem("hubCfg",JSON.stringify(CFG))}catch(e){}}
 function panel(){var T=cur(),a=CFG.ca!=null?CFG.ca:T[5],tp=Math.round((1-a)/.7*100);
  $("th").innerHTML=TH.map(function(t){return '<button type="button" data-t="'+t[0]+'" class="'+(CFG.th===t[0]?"on":"")+'" style="background:'+t[2]+'">'+t[1]+'</button>'}).join("")+'<button type="button" data-t="poza" class="'+(CFG.th==="poza"?"on":"")+'" style="background:'+(IMG?"linear-gradient(rgba(6,12,28,.4),rgba(6,12,28,.4)),url('"+IMG+"') center/cover":"rgba(255,255,255,.08)")+'">📷 Poza mea</button>';
  $("sw").innerHTML=ACC.map(function(c){return '<button type="button" data-c="'+c[0]+'" aria-label="'+c[1]+'" class="'+(CFG.acc===c[0]?"on":"")+'" style="background:'+c[0]+'"></button>'}).join("");
- $("ca").value=tp;$("cav").textContent=tp+"%";$("fid").checked=!!FID;$("cvs").innerHTML=[["luna","Lună"],["azi","Azi"],["sapt","Săptămâna"],["agenda","Agendă"]].map(function(x){return '<button type="button" data-cv="'+x[0]+'" class="'+(CFG.cv===x[0]?"on":"")+'">'+x[1]+"</button>"}).join("");$("fl").checked=!!CFG.fl;$("evs").innerHTML=[["-","Niciuna"],["Noni","Noni"],["Lele","Lele"]].map(function(x){return '<button type="button" data-ev="'+x[0]+'" class="'+((CFG.ev||"-")===x[0]?"on":"")+'">'+x[1]+"</button>"}).join("");$("bud").value=BUD||"";
+ $("ca").value=tp;$("cav").textContent=tp+"%";$("fid").checked=!!FID;$("cvs").innerHTML=[["luna","Lună"],["azi","Azi"],["sapt","Săptămâna"],["agenda","Agendă"]].map(function(x){return '<button type="button" data-cv="'+x[0]+'" class="'+(CFG.cv===x[0]?"on":"")+'">'+x[1]+"</button>"}).join("");$("fl").checked=!!CFG.fl;$("rg").checked=CFG.rg!==false;$("evs").innerHTML=[["-","Niciuna"],["Noni","Noni"],["Lele","Lele"]].map(function(x){return '<button type="button" data-ev="'+x[0]+'" class="'+((CFG.ev||"-")===x[0]?"on":"")+'">'+x[1]+"</button>"}).join("");$("bud").value=BUD||"";
  $("cl").innerHTML=CFG.order.map(function(id,i){return '<div class="cr"><label><input type="checkbox" data-v="'+id+'"'+(CFG.hide.indexOf(id)<0?" checked":"")+'>'+name(id)+'</label><button type="button" data-u="'+i+'" aria-label="Mută în sus">↑</button><button type="button" data-d="'+i+'" aria-label="Mută în jos">↓</button></div>'}).join("")}
 function loadImg(f){if(!f)return;var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var sc=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
  var u=c.toDataURL("image/jpeg",.75);try{localStorage.setItem("hubBgImg",u)}catch(e){u=c.toDataURL("image/jpeg",.45);try{localStorage.setItem("hubBgImg",u)}catch(e2){alert("Poza e prea mare pentru acest dispozitiv.");return}}
  IMG=u;CFG.th="poza";CFG.acc="#f472b6";CFG.ca=null;apply();panel()};im.src=fr.result};fr.readAsDataURL(f)}
 $("set").addEventListener("click",function(e){var t=e.target,o=CFG.order;
- if(t.id==="fid"||t.id==="fl"||t.id==="bud"||t.id==="ca"||t.id==="cin"||t.id==="csv"||t.id==="clk"||t.id==="cdc")return;
+ if(t.id==="fid"||t.id==="rg"||t.id==="fl"||t.id==="bud"||t.id==="ca"||t.id==="cin"||t.id==="csv"||t.id==="clk"||t.id==="cdc")return;
  if(t===$("set")){$("set").close();return}
  if(t.dataset.t){if(t.dataset.t==="poza"&&!IMG){$("tf").click();return}CFG.th=t.dataset.t;CFG.ca=null;CFG.acc=cur()[6]}
  if(t.dataset.c)CFG.acc=t.dataset.c;
@@ -480,6 +495,7 @@ $("set").addEventListener("click",function(e){var t=e.target,o=CFG.order;
  apply();panel()});
 $("ca").addEventListener("input",function(){CFG.ca=+(1-.7*this.value/100).toFixed(2);$("cav").textContent=this.value+"%";apply()});
 $("bud").addEventListener("input",function(){BUD=+this.value||0;try{localStorage.setItem("hubBudget",BUD)}catch(e){}sched()});
+$("rg").addEventListener("change",function(){CFG.rg=this.checked;apply()});
 $("fl").addEventListener("change",function(){CFG.fl=this.checked;apply();if(this.checked)sched()});
 $("tf").addEventListener("change",function(){loadImg(this.files[0])});
 $("pal").addEventListener("click",function(){panel();$("set").showModal()});
@@ -521,6 +537,7 @@ return [
 "body{background:transparent"+I+";color:#f1f3f6"+I+"}",
 ".orbs,#bgl{display:none"+I+"}",
 ".card,.gl,.t,.alloc,.stats .t,.scene{background:"+G+I+";border:1px solid rgba(255,255,255,.1)"+I+";box-shadow:0 18px 40px -18px rgba(0,0,0,.6)"+I+";backdrop-filter:blur(18px)"+I+";-webkit-backdrop-filter:blur(18px)"+I+"}",
+(T[7]?".card,.gl,.t,.alloc,.stats .t,.scene{border:1px solid rgba(255,255,255,.26)"+I+";box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 22px 50px -22px rgba(0,0,0,.65)"+I+";backdrop-filter:blur(26px) saturate(1.7)"+I+";-webkit-backdrop-filter:blur(26px) saturate(1.7)"+I+"}":""),
 ".card::before,.card::after,.alloc::before,.stats .t::before,.t::before,.t::after{display:none"+I+"}",
 ".hero{background:radial-gradient(110% 90% at 100% 0%,color-mix(in srgb,"+acc+" 26%,transparent),transparent 62%),"+G+I+";border:1px solid rgba(255,255,255,.12)"+I+";box-shadow:0 22px 50px -20px rgba(0,0,0,.7)"+I+";animation:none"+I+";color:#fff"+I+"}",
 ".hero::before,.hero::after{display:none"+I+"}",
@@ -560,6 +577,113 @@ function hideIntro(){var el=$("intro");if(!introOpen)return;introOpen=false;clea
 $("intro").addEventListener("click",hideIntro);
 $("lgt").addEventListener("click",function(){var h=document.documentElement.classList.toggle("nav-off");this.setAttribute("aria-expanded",!h);this.setAttribute("aria-label",h?"Arată meniul":"Ascunde meniul");try{localStorage.setItem("hubNav",h?"0":"1")}catch(e){}});
 if(document.documentElement.classList.contains("nav-off")){$("lgt").setAttribute("aria-expanded","false");$("lgt").setAttribute("aria-label","Arată meniul")}
+/* Sticlă reală (WebGL): fundal desenat de placa video + refracție pe marginea cardurilor */
+var GL={ok:null,on:false,raf:0,last:0,t0:performance.now(),u:{},T:null,hasImg:0,imgA:1,imgSrc:null},GL_IDS=["bokeh","piscina","dungi","oras","prisma","lime","smarald","aurora","apus","ocean","padure","neon","lavanda","rubin","cafea","gheata","grafit","poza"],RED=false;try{RED=matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){}
+var N=function(r,g,b){return [r/255,g/255,b/255]},Z=[0,0,0,0,0,.1,0];
+var GT={lime:{g:[N(13,15,18),N(11,13,16),N(9,11,14)],l:[[.55,.33,.18,.9,.95,.9,.5],[.26,.34,.55,.05,.05,.8,.4],Z]},
+ smarald:{g:[N(10,58,49),N(12,34,48),N(23,58,107)],l:[[.07,.59,.43,0,.05,.9,.75],[.24,.51,.88,.95,.95,.95,.75],Z]},
+ aurora:{g:[N(4,18,15),N(5,11,20),N(5,11,20)],l:[[.08,.72,.65,.15,0,.8,.6],[.13,.77,.37,1,.45,.7,.35],[.05,.3,.5,.5,1,.9,.3]]},
+ apus:{g:[N(43,26,82),N(130,48,122),N(210,96,58)],l:[[1,.55,.3,.5,1,.7,.5],[.6,.3,.9,.1,.1,.6,.3],Z]},
+ ocean:{g:[N(6,48,58),N(10,75,94),N(11,44,90)],l:[[.2,.7,.85,.2,.1,.7,.4],[.1,.3,.8,.9,.9,.8,.4],Z]},
+ padure:{g:[N(8,36,20),N(11,64,37),N(4,23,12)],l:[[.2,.7,.3,.8,.2,.8,.35],[.7,.9,.4,.2,.9,.6,.22],Z]},
+ neon:{g:[N(13,6,32),N(10,5,26),N(7,4,26)],l:[[.93,.28,.6,.95,.05,.85,.6],[.13,.83,.93,.05,.95,.85,.55],[.5,.2,.9,.5,.5,.6,.25]]},
+ lavanda:{g:[N(36,26,77),N(59,42,122),N(24,18,58)],l:[[.77,.71,.99,.2,.15,.8,.35],[.55,.36,.96,.85,.8,.8,.35],Z]},
+ rubin:{g:[N(58,10,20),N(92,18,32),N(28,6,11)],l:[[.98,.44,.52,.85,.1,.8,.4],[.8,.15,.25,.1,.9,.8,.4],Z]},
+ cafea:{g:[N(42,28,20),N(59,38,26),N(27,17,11)],l:[[.96,.76,.42,.85,.1,.8,.32],[.6,.35,.2,.1,.9,.7,.35],Z]},
+ gheata:{g:[N(15,35,56),N(29,69,104),N(10,26,44)],l:[[.49,.83,.99,.2,.1,.8,.4],[.3,.55,.85,.85,.9,.8,.35],Z]},
+ grafit:{g:[N(28,30,35),N(20,22,26),N(14,15,18)],l:[[.6,.62,.68,.15,.1,.8,.3],[.4,.42,.5,.9,.9,.8,.25],Z]}};
+var FRAG=`precision highp float;
+uniform vec2 uRes; uniform float uDpr; uniform float uT; uniform float uTheme; uniform float uN;
+uniform vec4 uR[40]; uniform float uRad[40]; uniform vec3 uTint; uniform float uCa;
+uniform vec3 uG[3]; uniform vec3 uLc[3]; uniform vec3 uLp[3]; uniform float uLs[3];
+uniform sampler2D uTex; uniform float uHasImg; uniform float uImgA;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+vec3 pal(float t){return 0.5+0.5*cos(6.2831*(vec3(0.0,0.33,0.67)+t));}
+vec3 bg(vec2 q){
+  vec2 uv=q/uRes; float asp=uRes.x/uRes.y; vec2 p=vec2(uv.x*asp,uv.y); float t=uT*0.05; vec3 c;
+  if(uTheme<0.5){
+    c=vec3(0.13,0.065,0.045);
+    for(int i=0;i<8;i++){float f=float(i);
+      vec2 ctr=vec2(asp*(0.5+0.55*sin(f*2.4+t*3.0+f)),0.5+0.5*cos(f*1.7+t*2.0+f*0.5));
+      float r=0.17+0.07*sin(f*3.1); float a=smoothstep(r,r*0.5,length(p-ctr));
+      vec3 col=mix(vec3(1.0,0.36,0.12),vec3(1.0,0.72,0.5),fract(f*0.37));
+      c+=col*a*(0.55+0.25*sin(f*1.3));}
+  } else if(uTheme<1.5){
+    c=mix(vec3(0.04,0.62,0.7),vec3(0.03,0.27,0.4),uv.y);
+    float w=sin(p.x*18.0+uT*0.7)+sin(p.y*16.0-uT*0.9)+sin((p.x+p.y)*13.0+uT*0.5)+sin(length(p-vec2(0.6*asp,0.4))*22.0-uT);
+    c+=vec3(0.6,0.95,1.0)*pow(abs(sin(w*1.3)),6.0)*0.45+vec3(0.25,0.6,0.7)*(0.5+0.5*sin(w))*0.12;
+  } else if(uTheme<2.5){
+    float v=p.x*0.73+p.y*1.1+0.07*sin(p.y*7.0+uT*0.4)+0.05*sin(p.x*9.0-uT*0.3);
+    float s=fract(v*8.5); float a=smoothstep(0.0,0.5,s)*smoothstep(1.0,0.5,s);
+    c=mix(vec3(0.02,0.06,0.45),vec3(0.12,0.38,0.95),a); c=mix(c,vec3(0.01,0.03,0.25),smoothstep(0.3,1.0,uv.y)*0.6);
+  } else if(uTheme<3.5){
+    c=vec3(0.02,0.03,0.07); vec2 g=p*14.0; vec2 id=floor(g); vec2 f=fract(g)-0.5; float h=hash(id);
+    float on=step(0.62,h); float tw=0.6+0.4*sin(uT*1.5+h*40.0);
+    c+=pal(h*3.0)*on*smoothstep(0.22,0.0,length(f))*tw*1.1;
+    c+=vec3(0.6,0.1,0.3)*smoothstep(0.8,0.0,length(p-vec2(0.8*asp,0.9)))*0.35+vec3(0.1,0.45,0.8)*smoothstep(0.8,0.0,length(p-vec2(0.2*asp,0.25)))*0.3;
+  } else if(uTheme<4.5){
+    vec2 d=p-vec2(0.72*asp,0.28); float ang=atan(d.y,d.x)/6.2831+uT*0.01;
+    c=pal(ang*1.2+length(d)*0.35)*0.9; c=mix(c,vec3(0.04,0.05,0.12),smoothstep(0.2,1.0,uv.y)*0.55);
+  } else if(uTheme<16.5){
+    c=uv.y<0.5?mix(uG[0],uG[1],uv.y*2.0):mix(uG[1],uG[2],(uv.y-0.5)*2.0);
+    for(int i=0;i<3;i++){float fi=float(i);
+      vec2 ctr=uLp[i].xy+0.07*vec2(sin(uT*0.13+fi*2.1),cos(uT*0.11+fi*1.7)); ctr.x*=asp;
+      c+=uLc[i]*smoothstep(uLp[i].z,0.0,length(p-ctr))*uLs[i];}
+  } else {
+    c=vec3(0.03,0.04,0.07);
+    if(uHasImg>0.5){float sa=asp; vec2 sc=sa>uImgA?vec2(1.0,uImgA/sa):vec2(sa/uImgA,1.0); vec2 tu=clamp((uv-0.5)*sc+0.5,0.002,0.998);
+      c=mix(texture2D(uTex,tu).rgb,vec3(0.02,0.04,0.10),0.5);}
+  }
+  return c;
+}
+float sdR(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return min(max(q.x,q.y),0.0)+length(max(q,0.0))-r;}
+void main(){
+  vec2 q=vec2(gl_FragCoord.x/uDpr,uRes.y-gl_FragCoord.y/uDpr);
+  vec3 base=bg(q);
+  float best=1e5; vec2 bc=vec2(0.0); vec2 bh=vec2(0.0); float br=0.0;
+  for(int i=0;i<40;i++){ if(float(i)>=uN) break;
+    vec4 r=uR[i]; vec2 h=r.zw*0.5; vec2 c=r.xy+h; float sd=sdR(q-c,h,uRad[i]);
+    if(sd<best){best=sd;bc=c;bh=h;br=uRad[i];} }
+  vec3 col=base*(1.0-0.30*exp(-max(best,0.0)/24.0));
+  if(best<1.0){
+    float t=max(-best,0.0); vec2 pc=q-bc; vec2 e=vec2(1.0,0.0);
+    vec2 n=normalize(vec2(sdR(pc+e.xy,bh,br)-sdR(pc-e.xy,bh,br),sdR(pc+e.yx,bh,br)-sdR(pc-e.yx,bh,br))+vec2(1e-5));
+    float edge=exp(-t/14.0); float bend=24.0*edge*edge+3.0*edge; vec2 off=-n*bend;
+    vec3 refr; refr.r=bg(q+off*1.07).r; refr.g=bg(q+off).g; refr.b=bg(q+off*0.93).b;
+    vec3 b2=(bg(q+off+vec2(6.0,0.0))+bg(q+off-vec2(6.0,0.0))+bg(q+off+vec2(0.0,6.0))+bg(q+off-vec2(0.0,6.0)))*0.25;
+    refr=mix(refr,b2,0.55);
+    vec3 g=mix(refr,uTint,uCa*0.75);
+    float lit=0.5+0.5*dot(n,normalize(vec2(-0.6,-0.8)));
+    g+=vec3(1.0)*smoothstep(2.2,0.0,t)*(0.35+0.5*lit);
+    g+=vec3(1.0)*smoothstep(9.0,0.0,t)*0.06;
+    g*=1.0-0.18*smoothstep(10.0,0.0,t)*(1.0-lit);
+    col=mix(col,g,smoothstep(-0.7,0.7,-best));
+  }
+  gl_FragColor=vec4(col,1.0);
+}
+`;
+function glInit(){if(GL.ok!==null)return GL.ok;
+ try{var c=$("gl"),g=c.getContext("webgl",{antialias:false,alpha:false,powerPreference:"low-power"});if(!g){GL.ok=false;return false}
+  var sh=function(t,src){var o=g.createShader(t);g.shaderSource(o,src);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));return o};
+  var pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,"attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}"));g.attachShader(pr,sh(g.FRAGMENT_SHADER,FRAG));g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))throw new Error("link");
+  var b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);var l=g.getAttribLocation(pr,"p");g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);g.useProgram(pr);
+  GL.g=g;["uRes","uDpr","uT","uTheme","uN","uR","uRad","uTint","uCa","uG","uLc","uLp","uLs","uTex","uHasImg","uImgA"].forEach(function(n){GL.u[n]=g.getUniformLocation(pr,n)});g.uniform1i(GL.u.uTex,0);GL.ok=true}
+ catch(e){GL.ok=false;try{console.warn("WebGL: "+e.message)}catch(x){}}return GL.ok}
+function glImg(){if(GL.imgSrc===IMG)return;GL.imgSrc=IMG;GL.hasImg=0;if(!IMG)return;var im=new Image();im.onload=function(){var g=GL.g;if(!GL.tex)GL.tex=g.createTexture();g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,GL.tex);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);GL.imgA=im.width/im.height;GL.hasImg=1};im.src=IMG}
+function glSet(T){var idx=GL_IDS.indexOf(T[0]),want=idx>-1&&!RED&&CFG.rg!==false&&glInit();GL.on=want;GL.idx=idx;GL.T=T;document.documentElement.classList.toggle("real",want);if(want&&!GL.raf)GL.raf=requestAnimationFrame(glFrame)}
+function glFrame(ts){GL.raf=requestAnimationFrame(glFrame);if(!GL.on||document.hidden)return;var main=document.querySelector("main");if(main.classList.contains("off"))return;if(ts-GL.last<33)return;GL.last=ts;
+ var g=GL.g,c=$("gl"),dpr=Math.min(1.5,window.devicePixelRatio||1),W=innerWidth,H=innerHeight,cw=Math.round(W*dpr),ch=Math.round(H*dpr);if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch;g.viewport(0,0,cw,ch)}
+ var els=main.querySelectorAll(".card:not(.wrap):not([hidden]),.k"),R=new Float32Array(160),RD=new Float32Array(40),n=0;
+ for(var i=0;i<els.length&&n<40;i++){var e=els[i];if(e.offsetParent===null)continue;var r=e.getBoundingClientRect();if(r.bottom<0||r.top>H||r.width<10)continue;if(e._r==null)e._r=parseFloat(getComputedStyle(e).borderTopLeftRadius)||24;R[n*4]=r.left;R[n*4+1]=r.top;R[n*4+2]=r.width;R[n*4+3]=r.height;RD[n]=e._r;n++}
+ var T=GL.T,cr=T[3].split(",").map(function(x){return +x/255}),ca=CFG.ca!=null?CFG.ca:T[5],u=GL.u,gt=GT[T[0]];
+ if(GL.idx===17)glImg();
+ var G=new Float32Array(9),LC=new Float32Array(9),LP=new Float32Array(9),LS=new Float32Array(3);
+ if(gt){for(var k=0;k<3;k++){G[k*3]=gt.g[k][0];G[k*3+1]=gt.g[k][1];G[k*3+2]=gt.g[k][2];var l=gt.l[k];LC[k*3]=l[0];LC[k*3+1]=l[1];LC[k*3+2]=l[2];LP[k*3]=l[3];LP[k*3+1]=l[4];LP[k*3+2]=l[5];LS[k]=l[6]}}
+ g.uniform2f(u.uRes,W,H);g.uniform1f(u.uDpr,cw/W);g.uniform1f(u.uT,(ts-GL.t0)/1000);g.uniform1f(u.uTheme,GL.idx);g.uniform1f(u.uN,n);g.uniform4fv(u.uR,R);g.uniform1fv(u.uRad,RD);g.uniform3f(u.uTint,cr[0],cr[1],cr[2]);g.uniform1f(u.uCa,ca);
+ g.uniform3fv(u.uG,G);g.uniform3fv(u.uLc,LC);g.uniform3fv(u.uLp,LP);g.uniform1fv(u.uLs,LS);g.uniform1f(u.uHasImg,GL.hasImg);g.uniform1f(u.uImgA,GL.imgA);
+ g.drawArrays(g.TRIANGLES,0,3)}
+glSet(cur());
+
 /* Cod Facturi: rămâne conectat după ce închizi aplicația sau tabul (se păstrează în mai multe locuri) */
 var KEY="sincronizare_cod_2027",CODE="",okc=function(c){return /^[a-z0-9-]{16,}$/.test(c||"")};
 function ckGet(){var m=document.cookie.match(/(?:^|; )hubcod=([^;]*)/);return m?decodeURIComponent(m[1]):""}
