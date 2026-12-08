@@ -3,9 +3,9 @@
 (function () {
   "use strict";
   var HA = window.HubAuth = {
-    ENABLED: false,   /* 1) pune true după ce ai creat utilizatorul în cele 4 proiecte Firebase */
+    ENABLED: true,   /* 1) pune true după ce ai creat utilizatorul în cele 4 proiecte Firebase */
     STRICT: false,    /* 2) pune true după ce ești conectat peste tot: dispare „Continuă fără conectare” */
-    KEYS: { crm: "PUNE_AICI_WEB_API_KEY_MINI_CRM" },   /* cheia „Web API Key” din proiectul Mini-CRM */
+    KEYS: { crm: "AIzaSyAKYeAfRb6gR4iS7QLXiF35ip4WLkV7HFE" },   /* cheia „Web API Key” din proiectul Mini-CRM */
     _auths: []
   };
   var store = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; };
