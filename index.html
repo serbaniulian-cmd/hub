@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="hub-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="hub-64.png">
 <script>try{if(localStorage.getItem("hubNav")==="0")document.documentElement.classList.add("nav-off")}catch(e){}</script>
-<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="hub-auth.js"></script>
 <script>try{if(localStorage.getItem("hubFid"))document.documentElement.classList.add("locked")}catch(e){}</script>
 <style>
 :root{--cr:21,24,29;--bx:13,15,18;--ca:1;--card:rgba(var(--cr),var(--ca));--line:rgba(255,255,255,.07);--lime:#c6f432;--on:#10150a;--mu:#9aa3b2;--ink:#f1f3f6}
@@ -155,6 +155,7 @@ html.real #res{background:rgba(var(--cr),.94)!important;border:1px solid rgba(25
 <div id="lock" role="dialog" aria-modal="true" aria-label="Hub blocat"><svg width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="var(--lime)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 10v1.5M15 10v1.5M12 10v3.500h-1M9 16c1.5 1.4 4.5 1.4 6 0"/></svg><h2>Hub blocat</h2><p>Banii și datele tale rămân ascunse până te recunoaște.</p><button class="btn" id="unlock" type="button">Deblochează cu Face ID</button><p id="lerr" role="status"></p></div>
 <script>
 /* 1) Adresele aplicațiilor — schimbă-le dacă sunt altele */
+if(window.HubAuth)HubAuth.patchFetch();
 var APPS={bursa:{n:"Bursa",u:"https://serbaniulian-cmd.github.io/bursa/"},facturi:{n:"Facturi",u:"https://serbaniulian-cmd.github.io/Facturi_2027/"},masina:{n:"Mașină",u:"https://serbaniulian-cmd.github.io/masina/"},crm:{n:"Mini-CRM",u:"https://serbaniulian-cmd.github.io/Mini_CRM/"}};
 /* 2) Date reale: se citesc din telefon (aceeași adresă ca aplicațiile) și din Firebase */
 var $=function(i){return document.getElementById(i)},fm=function(n){return Math.round(n).toLocaleString("ro-RO")},pc=function(n){return (n>0?"+":n<0?"−":"")+Math.abs(n).toLocaleString("ro-RO",{minimumFractionDigits:1,maximumFractionDigits:1})+"%"};
@@ -435,17 +436,25 @@ $("res").addEventListener("click",function(){$("res").hidden=true;$("q").value="
 
 /* Firebase: aduce datele proaspete (dacă regulile bazei permit); altfel rămân cele din telefon */
 function crmPull(){fetch(CRM_DB+"/crm.json").then(function(r){return r.json()}).then(function(j){if(j&&(j.people||j.rem||j.ann)){CL.crm=j;SYT.crm=Date.now();ERR.crm=0;sched()}}).catch(function(){ERR.crm=1;sched()})}
-function cloud(){
+function fbApp(c,n){try{return firebase.app(n)}catch(e){return firebase.initializeApp(c,n)}}
+function cloud0(){
  if(window.firebase){try{
-  var a=firebase.initializeApp({apiKey:"AIzaSyAjeAsbobu56M2O7BIjLEut9hvLygmOftc",projectId:"masina-dd006"},"hm");FBm=a;a.firestore().collection("app").doc("service").onSnapshot(function(s){if(s.exists)CL.service=s.data();sched()},function(){ERR.service=1});
+  var a=fbApp({apiKey:"AIzaSyAjeAsbobu56M2O7BIjLEut9hvLygmOftc",projectId:"masina-dd006"},"hm");FBm=a;a.firestore().collection("app").doc("service").onSnapshot(function(s){if(s.exists)CL.service=s.data();sched()},function(){ERR.service=1});
   a.firestore().collection("app").doc("masina").onSnapshot(function(s){if(s.exists){CL.masina=s.data();SYT.masina=Date.now();ERR.masina=0;sched()}},function(){ERR.masina=1;sched()});
-  var b=firebase.initializeApp({apiKey:"AIzaSyBhcqKI-BuANUFoGnG15qCG6PmUIbbmido",projectId:"bursa2027-5f1ad"},"hb");FBb=b;
+  var b=fbApp({apiKey:"AIzaSyBhcqKI-BuANUFoGnG15qCG6PmUIbbmido",projectId:"bursa2027-5f1ad"},"hb");FBb=b;
   b.firestore().collection("bursa").doc("date").onSnapshot(function(s){if(s.exists){CL.bursa=s.data();SYT.bursa=Date.now();ERR.bursa=0;sched()}},function(){ERR.bursa=1;sched()});
   var cod=null;try{cod=localStorage.getItem("sincronizare_cod_2027")}catch(e){}
-  if(cod){var f=firebase.initializeApp({apiKey:"AIzaSyDMkckktsFv0I-plIeWdTkLppPB9Y7xbjE",projectId:"facturi2027"},"hf");FBf=f;
+  if(cod){var f=fbApp({apiKey:"AIzaSyDMkckktsFv0I-plIeWdTkLppPB9Y7xbjE",projectId:"facturi2027"},"hf");FBf=f;
    f.firestore().collection("facturi2027").doc(cod).onSnapshot(function(s){if(s.exists){CL.fact=s.data();SYT.facturi=Date.now();ERR.facturi=0;sched()}},function(){ERR.facturi=1;sched()})}
  }catch(e){}}
  crmPull()}
+function cloud(){
+ if(window.firebase&&window.HubAuth&&HubAuth.ENABLED&&firebase.auth){
+  try{var au=[fbApp({apiKey:"AIzaSyAjeAsbobu56M2O7BIjLEut9hvLygmOftc",projectId:"masina-dd006"},"hm"),fbApp({apiKey:"AIzaSyBhcqKI-BuANUFoGnG15qCG6PmUIbbmido",projectId:"bursa2027-5f1ad"},"hb")],cd=null;try{cd=localStorage.getItem("sincronizare_cod_2027")}catch(e){}
+   if(cd)au.push(fbApp({apiKey:"AIzaSyDMkckktsFv0I-plIeWdTkLppPB9Y7xbjE",projectId:"facturi2027"},"hf"));
+   HubAuth.gateGroup(au.map(function(x){return x.auth()}),cloud0,"Hub");return}catch(e){}
+ }
+ cloud0()}
 addEventListener("load",function(){restoreCode().then(cloud)});addEventListener("storage",sched);
 document.addEventListener("visibilitychange",function(){if(!document.hidden){sched();crmPull()}});
 
@@ -740,16 +749,18 @@ $("csv").addEventListener("click",async function(){var c=$("cin").value.trim().t
 $("cdc").addEventListener("click",async function(){await dropAll();location.reload()});
 $("clk").addEventListener("click",async function(){if(!CODE){$("cst").textContent="Nu e niciun cod de copiat.";return}var u=location.origin+location.pathname+"#cod="+CODE;try{await navigator.clipboard.writeText(u);$("cst").textContent="Link copiat. Deschide-l o dată pe celălalt dispozitiv; pe telefon, adaugă-l apoi pe ecranul principal de acolo."}catch(e){prompt("Copiază linkul:",u)}});
 var HF={};
+function ensureFrame(cur){if(cur==="hub"||!APPS[cur]||HF[cur])return HF[cur];var f=document.createElement("iframe");f.className="fr";f.title=APPS[cur].n;f.addEventListener("load",function(){themeFrame(f);if(cur==="facturi"){linkFacturi(f);setTimeout(function(){linkFacturi(f)},900)}});f.src=APPS[cur].u+(cur==="facturi"&&(CODE||localStorage.getItem(KEY))?"#"+(CODE||localStorage.getItem(KEY)):"");document.body.appendChild(f);HF[cur]=f;return HF[cur]}
 function render(){
   var cur=location.hash.slice(1)||"hub";if(cur!=="hub"&&!APPS[cur])cur="hub";
   document.querySelector("main").className=cur==="hub"?"":"off";document.body.classList.toggle("app",cur!=="hub");
-  if(cur!=="hub"&&!HF[cur]){var f=document.createElement("iframe");f.className="fr";f.title=APPS[cur].n;f.addEventListener("load",function(){themeFrame(f);if(cur==="facturi"){linkFacturi(f);setTimeout(function(){linkFacturi(f)},900)}});f.src=APPS[cur].u+(cur==="facturi"&&(CODE||localStorage.getItem(KEY))?"#"+(CODE||localStorage.getItem(KEY)):"");document.body.appendChild(f);HF[cur]=f}
+  ensureFrame(cur);
   Object.keys(HF).forEach(function(k){HF[k].classList.toggle("on",k===cur)});
   $("tabs").querySelectorAll("a").forEach(function(a){var on=a.getAttribute("href")==="#"+cur;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   var x=$("ext");x.hidden=cur==="hub";if(cur!=="hub")x.href=APPS[cur].u;window.scrollTo(0,0);
   if(cur!=="hub"&&HF[cur])setTimeout(function(){themeFrame(HF[cur]);if(cur==="facturi")linkFacturi(HF[cur])},350);
   if(cur==="bursa"&&PREV!=="bursa")showIntro();else if(cur!=="bursa")hideIntro();
   PREV=cur}
+if(window.HubAuth)HubAuth.afterLogin=function(e,p){["masina","bursa","facturi"].forEach(function(k){var f=ensureFrame(k),t=0,iv=setInterval(function(){try{var w=f.contentWindow;if(w&&w.HubAuth&&w.HubAuth.signInAll){clearInterval(iv);w.HubAuth.signInAll(e,p)}}catch(x){}if(++t>40)clearInterval(iv)},500)});crmPull();crmReload()};
 addEventListener("hashchange",render);render();
 
 /* Vreme și curs — date reale, publice */
