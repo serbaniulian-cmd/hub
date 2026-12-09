@@ -4,7 +4,7 @@
   "use strict";
   var HA = window.HubAuth = {
     ENABLED: true,   /* 1) pune true după ce ai creat utilizatorul în cele 4 proiecte Firebase */
-    STRICT: false,    /* 2) pune true după ce ești conectat peste tot: dispare „Continuă fără conectare” */
+    STRICT: true,    /* 2) pune true după ce ești conectat peste tot: dispare „Continuă fără conectare” */
     KEYS: { crm: "AIzaSyAKYeAfRb6gR4iS7QLXiF35ip4WLkV7HFE" },   /* cheia „Web API Key” din proiectul Mini-CRM */
     _auths: []
   };
