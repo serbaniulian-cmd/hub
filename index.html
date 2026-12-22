@@ -157,6 +157,12 @@ html.real #res{background:rgba(var(--cr),.94)!important;border:1px solid rgba(25
 /* 1) Adresele aplicațiilor — schimbă-le dacă sunt altele */
 if(window.HubAuth)HubAuth.patchFetch();
 var APPS={bursa:{n:"Bursa",u:"https://serbaniulian-cmd.github.io/bursa/"},facturi:{n:"Facturi",u:"https://serbaniulian-cmd.github.io/Facturi_2027/"},masina:{n:"Mașină",u:"https://serbaniulian-cmd.github.io/masina/"},crm:{n:"Mini-CRM",u:"https://serbaniulian-cmd.github.io/Mini_CRM/"}};
+/* Facturi pe ani: aceeași aplicație, adresă cu ?an=AAAA; anul curent e fila „Facturi", ceilalți ani primesc fila lor */
+(function(){var now0=new Date(),y0=2027,cy=now0.getFullYear()+(now0.getMonth()===11?1:0),ys=[];for(var y=y0;y<=Math.max(y0,cy);y++)ys.push(y);
+ var act=ys.indexOf(now0.getFullYear())>-1?now0.getFullYear():ys[ys.length-1],base=APPS.facturi.u.split("?")[0],fu=function(y){return y===2027?base:base+"?an="+y};
+ window.FYS=ys;APPS.facturi.u=fu(act);APPS.facturi.y=act;
+ if(ys.length>1)ys.forEach(function(y){if(y!==act)APPS["f"+y]={n:"Facturi "+y,u:fu(y),y:y}})})();
+var isF=function(k){return k==="facturi"||/^f\d{4}$/.test(k)};
 /* 2) Date reale: se citesc din telefon (aceeași adresă ca aplicațiile) și din Firebase */
 var $=function(i){return document.getElementById(i)},fm=function(n){return Math.round(n).toLocaleString("ro-RO")},pc=function(n){return (n>0?"+":n<0?"−":"")+Math.abs(n).toLocaleString("ro-RO",{minimumFractionDigits:1,maximumFractionDigits:1})+"%"};
 var FBm,FBb,FBf,SYT={},ERR={},DATA={badges:{}},CL={},now=new Date(),hr=now.getHours(),dt="",subTail="",BUD=0,CRM_DB="https://minicrm-b3a88-default-rtdb.europe-west1.firebasedatabase.app";
@@ -166,8 +172,8 @@ function arr(x){return Array.isArray(x)?x:x&&typeof x==="object"?Object.keys(x).
 var nf=function(n){return n.toLocaleString("ro-RO",{maximumFractionDigits:2})},pad=function(n){return String(n).padStart(2,"0")},ymk=function(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)},pl=function(n,a,b){return n+" "+(n===1?a:b)};
 var MN=["Ian","Feb","Mar","Apr","Mai","Iun","Iul","Aug","Sep","Oct","Nov","Dec"],PN=["MyElectrica","Apă","Gaz","DIGI"],HN={p:"Părinți",n:"Noi"};
 function mon(i){return (now.getMonth()-11+i+12)%12}
-function facturi(){var o={p:{},n:{}},r=CL.fact;
- ["p","n"].forEach(function(t){var h=t==="p"?"parinti":"noastre";["facturi","status","scadenta"].forEach(function(c){o[t][c]=(ls(h+"_"+c+"_2027")||[]).map(function(x){return (x||[]).slice()})})});
+function facturi(Y){var o={p:{},n:{}},r=(CL.facts||{})[Y];
+ ["p","n"].forEach(function(t){var h=t==="p"?"parinti":"noastre";["facturi","status","scadenta"].forEach(function(c){o[t][c]=(ls(h+"_"+c+"_"+Y)||[]).map(function(x){return (x||[]).slice()})})});
  if(r)Object.keys(r).forEach(function(k){var p=k.split("_");if(p.length!==4||!o[p[0]]||!o[p[0]][p[1]])return;var l=+p[2],f=+p[3],a=o[p[0]][p[1]];a[l]=a[l]||[];a[l][f]=r[k]});
  return o}
 function compute(){
@@ -175,9 +181,9 @@ function compute(){
  var td=new Date(now.getFullYear(),now.getMonth(),now.getDate()),tdi=td.getFullYear()+"-"+pad(td.getMonth()+1)+"-"+pad(td.getDate()),
  dd=function(s){var p=String(s||"").split("-").map(Number);return p.length===3&&p[0]?new Date(p[0],p[1]-1,p[2]):null},dto=function(d){return Math.round((d-td)/864e5)},
  R={bills:[],ch:[],pos:[],rem:[],bd:[],ann:[],got:false};
- var F=facturi();
+ (window.FYS||[2027]).forEach(function(Y){var F=facturi(Y);
  ["p","n"].forEach(function(t){var fx=F[t].facturi,st=F[t].status,sc=F[t].scadenta;
-  for(var l=0;l<12;l++)for(var f=0;f<4;f++){var a=+((fx[l]||[])[f])||0;if(a>0){var d=dd((sc[l]||[])[f]);R.bills.push({t:t,l:l,f:f,a:a,paid:!!((st[l]||[])[f]),ds:(sc[l]||[])[f]||"",days:d?dto(d):null,name:PN[f]+" · "+HN[t]});R.got=true}}});
+  for(var l=0;l<12;l++)for(var f=0;f<4;f++){var a=+((fx[l]||[])[f])||0;if(a>0){var d=dd((sc[l]||[])[f]);R.bills.push({y:Y,t:t,l:l,f:f,a:a,paid:!!((st[l]||[])[f]),ds:(sc[l]||[])[f]||"",days:d?dto(d):null,name:PN[f]+" · "+HN[t]});R.got=true}}})});
  var M=CL.masina||ls("masina")||{};R.ch=arr(M.charges);R.st=arr(M.stations);if(R.ch.length)R.got=true;
  var S=CL.bursa||ls("bursa")||{},m={};
  arr(S.tr).slice().sort(function(a,b){return a.d<b.d?-1:1}).forEach(function(x){var p=m[x.s]||(m[x.s]={s:x.s,q:0,c:0});if(x.t==="B"){p.c+=x.q*x.p+(+x.f||0);p.q+=x.q}else{var av=p.q?p.c/p.q:0;p.c-=x.q*av;p.q-=x.q}if(Math.abs(p.q)<1e-9){p.q=0;p.c=0}});
@@ -217,8 +223,8 @@ function parseAdd(x){var t=nz(x),R=LAST||{bills:[],st:[]},nm=function(v){return 
  if((m=t.match(/(?:persoana|contact|zi de nastere(?: a lui| pentru)?)\s+([a-z\- ]+?)\s*(?:,|nascut\w*|\bpe\b|\bla\b|\d|$)/))){var bd=DM(t);if(!bd)return{e:"Spune și data nașterii completă, ex.: „persoană Maria, născută 14.03.1990”."};
   var nm2=cut(m,1).replace(/\b\w/g,function(c){return c.toUpperCase()});return{k:"crm",sub:"people",l:"Mini-CRM · persoană · "+nm2+" · născut "+bd,o:{id:uid(),name:nm2,rel:"",ph:"",bd:bd,nt:""}}}
  if(/plat\w*/.test(t)&&/factur|curent|electric|\bapa\b|gaz|digi|internet/.test(t)){var f=/curent|electric/.test(t)?0:/\bapa\b/.test(t)?1:/\bgaz\b/.test(t)?2:/digi|internet/.test(t)?3:-1,h=/parint/.test(t)?"p":/\bnoi\b|noastr/.test(t)?"n":"",c=R.bills.filter(function(b){return !b.paid&&(f<0||b.f===f)&&(!h||b.t===h)}).sort(function(a,b){return (a.days==null?9e3:a.days)-(b.days==null?9e3:b.days)})[0];
-  if(!c)return{e:"Nu găsesc o factură de plătit pentru asta."};if(!localStorage.getItem("sincronizare_cod_2027"))return{e:"Facturile cer codul tău de sincronizare. Deschide o dată fila Facturi."};
-  return{k:"facturi",l:"Marchez plătită: "+c.name+" · "+fm(c.a)+" RON",o:c.t+"_status_"+c.l+"_"+c.f}}
+  if(!c)return{e:"Nu găsesc o factură de plătit pentru asta."};if(!(CODE||localStorage.getItem(KEY)))return{e:"Facturile cer codul tău de sincronizare. Deschide o dată fila Facturi."};
+  return{k:"facturi",l:"Marchez plătită: "+c.name+" · "+fm(c.a)+" RON",o:{k:c.t+"_status_"+c.l+"_"+c.f,y:c.y}}}
  return{e:E}}
 function showAdd(x){var r=$("qr");if(!x.trim()){r.innerHTML="";return}var a=parseAdd(x);PENDING=a.e?null:a;
  r.innerHTML=a.e?'<div class="er">'+a.e+'</div>':'<div class="opt">'+a.l+'</div><button type="button" class="btn" id="qsv">Salvează</button><button type="button" class="b2" id="qcn">Anulează</button>'}
@@ -227,7 +233,7 @@ async function undoAdd(){var a=UNDO,r=$("qr");if(!a)return;clearTimeout(UT);
   if(a.k==="masina")await FBm.firestore().collection("app").doc("masina").update({charges:fv.arrayRemove(a.o)});
   else if(a.k==="bursa")await FBb.firestore().collection("bursa").doc("date").update({tr:fv.arrayRemove(a.o)});
   else if(a.k==="svc"){var loc=ls("hubService")||[],kept=loc.filter(function(i){return i.id!==a.o.id});if(kept.length!==loc.length)localStorage.setItem("hubService",JSON.stringify(kept));else await FBm.firestore().collection("app").doc("service").update({items:fv.arrayRemove(a.o)})}
-  else if(a.k==="facturi"){var u={};u[a.o]=false;await FBf.firestore().collection("facturi2027").doc(localStorage.getItem(KEY)).update(u)}
+  else if(a.k==="facturi"){var u={};u[a.o.k]=false;await FBf.firestore().collection("facturi"+a.o.y).doc(CODE||localStorage.getItem(KEY)).update(u)}
   else if(a.k==="crm"){var url=CRM_DB+"/crm/"+a.sub+".json",cur=arr(await (await fetch(url)).json()).filter(function(i){return i&&i.id!==a.o.id});var rr=await fetch(url,{method:"PUT",body:JSON.stringify(cur)});if(!rr.ok)throw new Error("crm");crmReload()}
   UNDO=null;r.innerHTML='<div class="opt">Anulat ✓</div>';sched()}
  catch(e){r.innerHTML='<div class="er">Nu am putut anula. Șterge din aplicația respectivă.</div>'}}
@@ -242,7 +248,7 @@ async function saveAdd(){var a=PENDING,r=$("qr");if(!a)return;
   else if(a.k==="crm")await crmAppend(a.sub,[a.o]);
   else if(a.k==="svc"){if(!(await svcSave(a.o)))a.l+=" (doar pe acest dispozitiv, cloud-ul nu a răspuns)"}
   else if(a.k==="bursa")await FBb.firestore().collection("bursa").doc("date").update({tr:fv.arrayUnion(a.o)});
-  else{var u={};u[a.o]=true;await FBf.firestore().collection("facturi2027").doc(localStorage.getItem("sincronizare_cod_2027")).update(u)}
+  else{var u={};u[a.o.k]=true;await FBf.firestore().collection("facturi"+a.o.y).doc(CODE||localStorage.getItem(KEY)).update(u)}
   PENDING=null;UNDO=a;r.innerHTML='<div class="opt">Salvat ✓ '+a.l+'</div><button type="button" class="b2" id="qud" style="margin-left:0">Anulează</button>';$("qa").value="";clearTimeout(UT);UT=setTimeout(function(){UNDO=null;$("add").close()},10000)}
  catch(e){r.innerHTML='<div class="er">Nu am putut salva (poate încă se încarcă Firebase, sau nu ai conexiune). Încearcă din nou în câteva secunde.</div>'}}
 $("qgo").addEventListener("click",function(){showAdd($("qa").value)});$("qa").addEventListener("keydown",function(e){if(e.key==="Enter")showAdd(this.value)});
@@ -349,7 +355,7 @@ function build(){
  var keys=[],i;for(i=0;i<12;i++){var x=new Date(now.getFullYear(),now.getMonth()-11+i,1);keys.push(ymk(x))}
  LF=keys.map(function(){return 0});LM=LF.slice();var kw=LF.slice();
  R.ch.forEach(function(c){var j=keys.indexOf(String(c.d).slice(0,7));if(j>-1){LM[j]+=+c.p||0;kw[j]+=+c.k||0}});
- R.bills.forEach(function(b){var j=keys.indexOf("2027-"+pad(b.l+1));if(j>-1)LF[j]+=b.a});
+ R.bills.forEach(function(b){var j=keys.indexOf(b.y+"-"+pad(b.l+1));if(j>-1)LF[j]+=b.a});
  LT=LF.map(function(v,j){return v+LM[j]});
  /* facturi */
  var un=R.bills.filter(function(b){return !b.paid}).sort(function(a,b){return (a.days==null?9e3:a.days)-(b.days==null?9e3:b.days)}),nx=un.filter(function(b){return b.days!=null})[0];
@@ -396,7 +402,7 @@ function build(){
  /* observatii automate */
  var ob=[],by={};
  R.bills.forEach(function(b){(by[b.name]=by[b.name]||[]).push(b)});
- var df=[];Object.keys(by).forEach(function(k){var a=by[k].sort(function(x,y){return x.l-y.l});if(a.length>1){var n=a[a.length-1],p=a[a.length-2];if(p.a>0){var d=(n.a-p.a)/p.a*100;if(Math.abs(d)>=5)df.push({k:k,n:n,d:d})}}});
+ var df=[];Object.keys(by).forEach(function(k){var a=by[k].sort(function(x,y){return (x.y*12+x.l)-(y.y*12+y.l)});if(a.length>1){var n=a[a.length-1],p=a[a.length-2];if(p.a>0){var d=(n.a-p.a)/p.a*100;if(Math.abs(d)>=5)df.push({k:k,n:n,d:d})}}});
  df.sort(function(a,b){return Math.abs(b.d)-Math.abs(a.d)}).slice(0,2).forEach(function(x){var p=x.k.split(" · ");ob.push({w:x.d>0?1:3,c:x.d>0?"#ffd166":"var(--lime)",t:p[0]+" ("+p[1]+"): "+fm(x.n.a)+" RON, cu "+Math.abs(Math.round(x.d))+"% "+(x.d>0?"mai mult":"mai puțin")+" decât factura precedentă",s:"Facturi"})});
  if(prev>0&&spent>0&&(spent>prev||now.getDate()>=20)){var dd2=(spent-prev)/prev*100;ob.push({w:dd2>0?1:3,c:dd2>0?"#ffd166":"var(--lime)",t:"Până acum ai cheltuit cu "+Math.abs(Math.round(dd2))+"% "+(dd2>0?"mai mult":"mai puțin")+" decât în toată luna trecută",s:"Buget"})}
  var sp={};R.ch.forEach(function(x){if(+x.k>0){var q=sp[x.s]||(sp[x.s]={s:x.s,p:0,k:0});q.p+=+x.p||0;q.k+=+x.k}});
@@ -445,7 +451,7 @@ function cloud0(){
   b.firestore().collection("bursa").doc("date").onSnapshot(function(s){if(s.exists){CL.bursa=s.data();SYT.bursa=Date.now();ERR.bursa=0;sched()}},function(){ERR.bursa=1;sched()});
   var cod=null;try{cod=localStorage.getItem("sincronizare_cod_2027")}catch(e){}
   if(cod){var f=fbApp({apiKey:"AIzaSyDMkckktsFv0I-plIeWdTkLppPB9Y7xbjE",projectId:"facturi2027"},"hf");FBf=f;
-   f.firestore().collection("facturi2027").doc(cod).onSnapshot(function(s){if(s.exists){CL.fact=s.data();SYT.facturi=Date.now();ERR.facturi=0;sched()}},function(){ERR.facturi=1;sched()})}
+   (window.FYS||[2027]).forEach(function(Y){f.firestore().collection("facturi"+Y).doc(cod).onSnapshot(function(s){if(s.exists){(CL.facts=CL.facts||{})[Y]=s.data();SYT.facturi=Date.now();ERR.facturi=0;sched()}},function(){ERR.facturi=1;sched()})})}
  }catch(e){}}
  crmPull()}
 function cloud(){
@@ -589,7 +595,7 @@ return [
 "html body [class*=\"text-violet-\"]{color:"+acc+I+"}"
 ].join("\n")}
 
-function linkFacturi(f){try{var w=f.contentWindow,c=CODE||localStorage.getItem(KEY);if(!c||!w||typeof w.pornesteSincronizarea!=="function")return;var i=w.document.getElementById("codSync");if(i&&!i.value){localStorage.setItem(KEY,c);i.value=c;w.pornesteSincronizarea(c)}}catch(e){}}
+function linkFacturi(f){try{var w=f.contentWindow,c=CODE||localStorage.getItem(KEY);if(!c||!w||typeof w.pornesteSincronizarea!=="function")return;var i=w.document.getElementById("codSync");if(i&&!i.value){localStorage.setItem("sincronizare_cod_"+(f.dataset.y||2027),c);i.value=c;w.pornesteSincronizarea(c)}}catch(e){}}
 function themeFrame(f){try{var d=f.contentDocument;if(d&&d.head){var T=cur(),st=d.getElementById("hubtheme");if(!st){st=d.createElement("style");st.id="hubtheme";d.head.appendChild(st)}st.textContent=appCss(T,CFG.acc,CFG.ca!=null?CFG.ca:T[5])}
  var w=f.contentWindow,C=w&&w.Chart;if(C){C.defaults.color="#9aa3b2";C.defaults.borderColor="rgba(255,255,255,.1)";Object.keys(C.instances||{}).forEach(function(k){var c=C.instances[k],sc=(c.options&&c.options.scales)||{};Object.keys(sc).forEach(function(a){var q=sc[a];if(q.ticks)q.ticks.color="#9aa3b2";if(q.grid&&q.grid.color!==undefined)q.grid.color="rgba(255,255,255,.1)";if(q.title)q.title.color="#9aa3b2"});try{var lg=c.options.plugins.legend.labels;if(lg)lg.color="#9aa3b2"}catch(e){}try{c.update("none")}catch(e){}})}
  }catch(e){}f.classList.add("rdy")}
@@ -714,15 +720,16 @@ async function snapAll(){try{var d=await sdb();return await new Promise(function
 async function snapPut(o){try{var d=await sdb();return await new Promise(function(res){var tx=d.transaction("s","readwrite");tx.objectStore("s").put(o);tx.oncomplete=function(){res(true)};tx.onerror=function(){res(false)}})}catch(e){return false}}
 async function snapDel(t){try{var d=await sdb();return await new Promise(function(res){var tx=d.transaction("s","readwrite");tx.objectStore("s").delete(t);tx.oncomplete=function(){res(true)};tx.onerror=function(){res(false)}})}catch(e){return false}}
 function snapMake(){var cr=CL.crm||ls("crm")||null,crm=null;if(cr){crm={};["people","rem","ann","news"].forEach(function(k){if(cr[k]!==undefined)crm[k]=JSON.parse(JSON.stringify(cr[k]))})}
- return{v:1,t:new Date().toISOString(),masina:CL.masina||ls("masina")||null,bursa:CL.bursa||ls("bursa")||null,fact:CL.fact||null,service:CL.service||null,crm:crm}}
-function snapInfo(x){return[x.masina?arr(x.masina.charges).length+" încărcări":"",x.bursa?arr(x.bursa.tr).length+" tranzacții":"",x.fact?Object.keys(x.fact).length+" câmpuri facturi":"",x.crm?arr(x.crm.people).length+" persoane":""].filter(Boolean).join(" · ")}
+ return{v:1,t:new Date().toISOString(),masina:CL.masina||ls("masina")||null,bursa:CL.bursa||ls("bursa")||null,facts:CL.facts||null,service:CL.service||null,crm:crm}}
+function snapInfo(x){return[x.masina?arr(x.masina.charges).length+" încărcări":"",x.bursa?arr(x.bursa.tr).length+" tranzacții":"",x.facts?Object.keys(x.facts).length+" ani facturi":(x.fact?"facturi":""),x.crm?arr(x.crm.people).length+" persoane":""].filter(Boolean).join(" · ")}
 async function snapNow(){var o=snapMake();await snapPut(o);var l=await snapAll();for(var i=6;i<l.length;i++)await snapDel(l[i].t);return o}
-async function autoSnap(){var l=await snapAll();if(!l.length||Date.now()-new Date(l[0].t).getTime()>7*864e5){var o=snapMake();if(o.masina||o.bursa||o.fact||o.crm)await snapNow()}}
+async function autoSnap(){var l=await snapAll();if(!l.length||Date.now()-new Date(l[0].t).getTime()>7*864e5){var o=snapMake();if(o.masina||o.bursa||o.facts||o.crm)await snapNow()}}
 async function bkRender(){var l=await snapAll(),e=$("bkl");if(!e)return;e.innerHTML=l.length?l.map(function(x){var d=new Date(x.t);return '<div class="bkr"><span><b>'+d.toLocaleDateString("ro-RO",{day:"numeric",month:"short",year:"numeric"})+" "+pad(d.getHours())+":"+pad(d.getMinutes())+'</b><br><small style="color:var(--mu)">'+snapInfo(x)+'</small></span><button class="b2" data-rs="'+x.t+'" type="button">Restaurează</button><button class="x" data-bd="'+x.t+'" aria-label="Șterge copia" type="button">×</button></div>'}).join(""):'<p class="sub" style="margin:0">Nicio copie încă.</p>'}
 async function snapRestore(s){var out=[];try{
  if(s.masina&&FBm){await FBm.firestore().collection("app").doc("masina").set(s.masina);out.push("Mașină")}
  if(s.service&&FBm){await FBm.firestore().collection("app").doc("service").set(s.service);out.push("Carnet")}
  if(s.bursa&&FBb){await FBb.firestore().collection("bursa").doc("date").set(s.bursa);out.push("Bursa")}
+ if(s.facts&&FBf&&CODE){for(var yy in s.facts)await FBf.firestore().collection("facturi"+yy).doc(CODE).set(s.facts[yy]);out.push("Facturi")}
  if(s.fact&&FBf&&CODE){await FBf.firestore().collection("facturi2027").doc(CODE).set(s.fact);out.push("Facturi")}
  if(s.crm){var r=await fetch(CRM_DB+"/crm.json",{method:"PATCH",body:JSON.stringify(s.crm)});if(!r.ok)throw new Error("crm");out.push("Mini-CRM")}}catch(e){return{ok:false,out:out}}return{ok:true,out:out}}
 $("bknow").addEventListener("click",async function(){var o=await snapNow();$("bkm").textContent="Copie făcută: "+(snapInfo(o)||"nicio dată încă")+".";bkRender()});
@@ -749,7 +756,7 @@ $("csv").addEventListener("click",async function(){var c=$("cin").value.trim().t
 $("cdc").addEventListener("click",async function(){await dropAll();location.reload()});
 $("clk").addEventListener("click",async function(){if(!CODE){$("cst").textContent="Nu e niciun cod de copiat.";return}var u=location.origin+location.pathname+"#cod="+CODE;try{await navigator.clipboard.writeText(u);$("cst").textContent="Link copiat. Deschide-l o dată pe celălalt dispozitiv; pe telefon, adaugă-l apoi pe ecranul principal de acolo."}catch(e){prompt("Copiază linkul:",u)}});
 var HF={};
-function ensureFrame(cur){if(cur==="hub"||!APPS[cur]||HF[cur])return HF[cur];var f=document.createElement("iframe");f.className="fr";f.title=APPS[cur].n;f.addEventListener("load",function(){themeFrame(f);if(cur==="facturi"){linkFacturi(f);setTimeout(function(){linkFacturi(f)},900)}});f.src=APPS[cur].u+(cur==="facturi"&&(CODE||localStorage.getItem(KEY))?"#"+(CODE||localStorage.getItem(KEY)):"");document.body.appendChild(f);HF[cur]=f;return HF[cur]}
+function ensureFrame(cur){if(cur==="hub"||!APPS[cur]||HF[cur])return HF[cur];var f=document.createElement("iframe");f.className="fr";f.title=APPS[cur].n;f.addEventListener("load",function(){themeFrame(f);if(isF(cur)){linkFacturi(f);setTimeout(function(){linkFacturi(f)},900)}});f.dataset.y=APPS[cur].y||"";f.src=APPS[cur].u+(isF(cur)&&(CODE||localStorage.getItem(KEY))?"#"+(CODE||localStorage.getItem(KEY)):"");document.body.appendChild(f);HF[cur]=f;return HF[cur]}
 function render(){
   var cur=location.hash.slice(1)||"hub";if(cur!=="hub"&&!APPS[cur])cur="hub";
   document.querySelector("main").className=cur==="hub"?"":"off";document.body.classList.toggle("app",cur!=="hub");
@@ -757,7 +764,7 @@ function render(){
   Object.keys(HF).forEach(function(k){HF[k].classList.toggle("on",k===cur)});
   $("tabs").querySelectorAll("a").forEach(function(a){var on=a.getAttribute("href")==="#"+cur;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   var x=$("ext");x.hidden=cur==="hub";if(cur!=="hub")x.href=APPS[cur].u;window.scrollTo(0,0);
-  if(cur!=="hub"&&HF[cur])setTimeout(function(){themeFrame(HF[cur]);if(cur==="facturi")linkFacturi(HF[cur])},350);
+  if(cur!=="hub"&&HF[cur])setTimeout(function(){themeFrame(HF[cur]);if(isF(cur))linkFacturi(HF[cur])},350);
   if(cur==="bursa"&&PREV!=="bursa")showIntro();else if(cur!=="bursa")hideIntro();
   PREV=cur}
 if(window.HubAuth)HubAuth.afterLogin=function(e,p){["masina","bursa","facturi"].forEach(function(k){var f=ensureFrame(k),t=0,iv=setInterval(function(){try{var w=f.contentWindow;if(w&&w.HubAuth&&w.HubAuth.signInAll){clearInterval(iv);w.HubAuth.signInAll(e,p)}}catch(x){}if(++t>40)clearInterval(iv)},500)});crmPull();crmReload()};
