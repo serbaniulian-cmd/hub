@@ -122,6 +122,39 @@ html.real #res{background:rgba(var(--cr),.94)!important;border:1px solid rgba(25
 .x{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--mu);padding:0;margin-left:8px}.bkr{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}.bkr span{flex:1;min-width:0}
 @media(min-width:900px){html.nav-off #bar{width:70px;padding-left:14px;padding-right:14px}html.nav-off body{padding-left:100px}html.nav-off .fr,html.nav-off #intro{left:70px;width:calc(100% - 70px)}#intro{left:240px;top:0;height:100vh;height:100dvh;width:calc(100% - 240px)}}
 @media(min-width:900px){body{padding:30px 30px 60px 270px}#bar{right:auto;bottom:0;width:240px;flex-direction:column;align-items:stretch;padding:24px 14px;border-right:1px solid var(--line);border-bottom:0}.lg{margin-bottom:8px}#tabs{flex-direction:column;overflow:visible;flex:none}#tabs a{padding:12px 14px}#ext{width:auto;margin-top:auto;padding:0 14px;height:42px}.fr{left:240px;top:0;width:calc(100% - 240px);height:100vh;height:100dvh}main{max-width:760px}.fab{right:30px}}
+/* Aerisit: mai mult spațiu în Hub și în Aspect */
+main{padding-left:6px;padding-right:6px}
+.sub{line-height:1.5}
+.srch{margin-top:22px}
+#cards{gap:18px;margin-top:20px}
+.grid{gap:14px}
+.k{padding:20px;gap:9px}
+.card{padding:24px 22px}
+.card p{margin-top:7px;line-height:1.5}
+.row{padding:16px 0;gap:14px}
+.lr,.r2{padding:13px 0}
+.pz,#det{margin-top:16px}
+.bars{margin-top:22px}
+dialog#set{padding-left:24px;padding-right:24px}
+#set h2{margin-bottom:22px;font-size:22px}
+#set>.sub,#set>form>.sub{margin-top:30px!important;margin-bottom:12px!important;padding-top:22px;border-top:1px solid var(--line);font-weight:600}
+#set>h2+.sub{margin-top:0!important;padding-top:0;border-top:0}
+#set>p.sub{margin:8px 0 14px!important;padding:0;border:0;font-weight:400}
+.th{gap:12px}
+.th button{height:72px}
+.sw{gap:16px;flex-wrap:wrap}
+.chips{gap:10px}
+.chips button{padding:11px 16px}
+.cr{padding:14px 0}
+#set>form{gap:12px!important}
+/* și mai aerisit */
+#cards{gap:28px;margin-top:28px}
+.grid{gap:18px}
+.card{padding:30px 24px;border-radius:28px}
+.k{padding:24px;gap:12px}
+.row{padding:20px 0}
+.srch{margin-top:28px}
+.ex{margin-top:28px}
 </style>
 </head>
 <body>
@@ -499,6 +532,8 @@ var TH=[["lime","Lime noapte","radial-gradient(70% 38% at 100% 100%,rgba(130,78,
  ACC=[["#c6f432","Lime"],["#f472b6","Roz"],["#60a5fa","Albastru"],["#fb923c","Portocaliu"],["#2dd4bf","Turcoaz"]],
  CFG={th:"lime",acc:"#c6f432",ca:null,fl:false,cv:"luna",ev:"",rg:true,order:CARDS.map(function(c){return c[0]}),hide:[]},IMG="";
 try{IMG=localStorage.getItem("hubBgImg")||"";var sv=JSON.parse(localStorage.getItem("hubCfg")||"{}");if(sv.th)CFG.th=sv.th;if(sv.acc)CFG.acc=sv.acc;if(sv.ca!=null)CFG.ca=sv.ca;if(sv.fl)CFG.fl=true;if(sv.cv)CFG.cv=sv.cv;if(sv.ev)CFG.ev=sv.ev;if(sv.rg===false)CFG.rg=false;if(sv.order){var ids=CARDS.map(function(c){return c[0]}),so=sv.order.filter(function(x){return ids.indexOf(x)>-1});ids.forEach(function(x){if(so.indexOf(x)<0)so.push(x)});CFG.order=so}if(sv.hide)CFG.hide=sv.hide}catch(e){}
+/* varianta simplă, aplicată o singură dată; restul se reactivează din Aspect */
+try{if(!localStorage.getItem("hubSimple")){CFG.hide=CARDS.map(function(c){return c[0]}).filter(function(x){return ["c-next","c-kpi","c-azi","c-chart"].indexOf(x)<0});localStorage.setItem("hubCfg",JSON.stringify(CFG));localStorage.setItem("hubSimple","1")}}catch(e){}
 if(CFG.th==="poza"&&!IMG)CFG.th="lime";
 function cur(){if(CFG.th==="poza")return["poza","Poza mea","linear-gradient(rgba(6,12,28,.55),rgba(6,12,28,.55)),url('"+IMG+"') center/cover","16,26,52","10,18,34",.7,"#f472b6"];return TH.filter(function(t){return t[0]===CFG.th})[0]||TH[0]}
 function name(id){return CARDS.filter(function(c){return c[0]===id})[0][1]}
