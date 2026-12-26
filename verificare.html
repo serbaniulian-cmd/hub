@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Verificare parolă</title>
+<style>body{font:17px/1.5 system-ui;padding:24px;max-width:420px;margin:auto}input,button{width:100%;box-sizing:border-box;font:inherit;padding:14px;margin:6px 0;border-radius:12px;border:1px solid gray}</style></head><body>
+<h2>Verificare parolă</h2>
+<form id="f"><input id="e" type="email" value="serbanlaurentiuiulian@gmail.com" autocapitalize="off" required>
+<input id="p" type="password" placeholder="Parola" autocapitalize="off" autocorrect="off" required>
+<label><input type="checkbox" style="width:auto" onchange="p.type=this.checked?'text':'password'"> Arată parola</label>
+<button>Verifică</button></form><div id="o" role="status"></div>
+<script>
+var P=[["Mașină","AIzaSyAjeAsbobu56M2O7BIjLEut9hvLygmOftc"],["Bursa","AIzaSyBhcqKI-BuANUFoGnG15qCG6PmUIbbmido"],["Facturi","AIzaSyDMkckktsFv0I-plIeWdTkLppPB9Y7xbjE"],["Mini-CRM","AIzaSyAKYeAfRb6gR4iS7QLXiF35ip4WLkV7HFE"]];
+var f=document.getElementById("f"),p=document.getElementById("p"),e=document.getElementById("e"),o=document.getElementById("o");
+f.onsubmit=async function(v){v.preventDefault();o.textContent="";
+ for(var x of P){var t;try{var r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+x[1],{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:e.value.trim(),password:p.value,returnSecureToken:true})});
+  t=r.ok?"✅ merge":"❌ "+(await r.json()).error.message}catch(z){t="❌ fără conexiune"}
+  var d=document.createElement("p");d.textContent=x[0]+": "+t;o.appendChild(d)}};
+</script></body></html>
