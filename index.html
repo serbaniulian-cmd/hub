@@ -444,7 +444,7 @@ $("res").addEventListener("click",function(){$("res").hidden=true;$("q").value="
 
 /* Firebase: aduce datele proaspete (dacă regulile bazei permit); altfel rămân cele din telefon */
 function crmPull(){fetch(CRM_DB+"/crm.json").then(function(r){return r.json()}).then(function(j){if(j&&(j.people||j.rem||j.ann)){CL.crm=j;SYT.crm=Date.now();ERR.crm=0;sched()}}).catch(function(){ERR.crm=1;sched()})}
-function fbApp(c,n){try{return firebase.app(n)}catch(e){return firebase.initializeApp(c,n)}}
+function fbApp(c,n){try{return firebase.app(n)}catch(e){var a=firebase.initializeApp(c,n);try{a.firestore().enablePersistence({synchronizeTabs:true}).catch(function(){})}catch(x){}return a}}
 function cloud0(){
  if(window.firebase){try{
   var a=fbApp({apiKey:"AIzaSyAjeAsbobu56M2O7BIjLEut9hvLygmOftc",projectId:"masina-dd006"},"hm");FBm=a;a.firestore().collection("app").doc("service").onSnapshot(function(s){if(s.exists)CL.service=s.data();sched()},function(){ERR.service=1});
