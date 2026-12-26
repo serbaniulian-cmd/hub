@@ -155,6 +155,14 @@ dialog#set{padding-left:24px;padding-right:24px}
 .row{padding:20px 0}
 .srch{margin-top:28px}
 .ex{margin-top:28px}
+/* Aspect: secțiuni care se deschid la atingere */
+#set details{border-top:1px solid var(--line);padding:0}
+#set details[open]{padding-bottom:20px}
+#set summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:22px 0;font-size:16px;font-weight:600;cursor:pointer}
+#set summary::-webkit-details-marker{display:none}
+#set summary::after{content:"›";font-size:24px;line-height:1;color:var(--mu)}
+#set details[open]>summary::after{transform:rotate(90deg)}
+#set details>form{margin:0!important}
 </style>
 </head>
 <body>
@@ -815,5 +823,19 @@ build();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
 <script src="hub-password.js"></script>
+<script>
+/* grupează fiecare secțiune din Aspect sub un titlu pe care îl atingi */
+addEventListener("load",function(){
+ var d=document.getElementById("set"),box=null;
+ function sec(t){var x=document.createElement("details"),h=document.createElement("summary");h.innerHTML=t;x.appendChild(h);return x}
+ [].slice.call(d.children).forEach(function(e){
+  if(e.tagName==="H2")return;
+  if(e.tagName==="FORM"&&e.querySelector("input[type=password]")){var f=sec("Schimbă parola");d.insertBefore(f,e);var t=e.querySelector(".sub");if(t)t.remove();f.appendChild(e);box=null;return}
+  if(e.tagName==="DIV"&&e.classList.contains("sub")){box=sec(e.innerHTML);d.insertBefore(box,e);e.remove();return}
+  if(box&&!e.matches("button.opt,[data-close]"))box.appendChild(e);
+ });
+});
+</script>
+
 </body>
 </html>
